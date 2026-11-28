@@ -1,14 +1,33 @@
 """Step 1b: download FotMob match details for every linked fixture.
 
-Reads data/processed/fixture_links.csv and, for each linked and finished game,
-fetches FotMob's matchDetails with the project's existing fetch function
-(soccer_goal_response_pilot.fetch_match_details). Each response is cached as
-data/raw/fotmob_match_details/<fotmob_match_id>.json, so a rerun only
-downloads what is missing and an interrupted run can simply be started again.
+What it does
+    Reads data/processed/fixture_links.csv (built by build_fixture_links.py)
+    and downloads FotMob's full match details for every game that is linked
+    and finished. Each game is saved whole, with nothing filtered out, to
+    data/raw/fotmob_match_details/<fotmob_match_id>.json. That file holds the
+    event list (goals, cards, subs, VAR, missed penalties) and the real start
+    and end time of each half, which later steps use to put events in UTC.
 
-Writes data/processed/fotmob_match_details_manifest.csv: one row per linked
-game saying whether its details are on disk, where, and whether FotMob calls
-the match finished.
+How it relates to the existing pipeline
+    The download itself is fetch_match_details from
+    soccer_goal_response_pilot.py, unchanged. Files go to the same folder in
+    the same format, so this script and build_soccer_goal_event_study_data.py
+    share one cache: whatever either one has downloaded, the other reuses.
+    The difference is which games get downloaded. The opening-goal builder
+    only fetches games its own matcher links (about 1,260); this script
+    fetches every game in fixture_links.csv (about 2,296), and does nothing
+    else (no prices, no goal tables).
+
+Running it
+    Games already on disk are skipped, and a failed download is recorded and
+    skipped rather than stopping the run, so an interrupted or partly failed
+    run is finished by starting it again. It pauses briefly after each real
+    download to keep the request rate low.
+
+Output
+    data/processed/fotmob_match_details_manifest.csv, one row per game:
+    fixture_id, fotmob_match_id, status (cached / downloaded / error),
+    raw_ref (where the file is), details_finished, error.
 
     python scripts/download_fotmob_match_details.py --limit 20   # small test
     python scripts/download_fotmob_match_details.py              # everything
