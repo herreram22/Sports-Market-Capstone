@@ -14,6 +14,10 @@ uv pip install --python .venv/bin/python -r requirements-epl-lock.txt
 
 The final handoff is `data/processed/epl_snapshots.csv`. The builder reuses supplied historical prices and raw caches, fetches missing responses, and resumes completed fixtures from ignored checkpoints. Five-league outputs below are preserved. The original source archive is linked in the guide.
 
+### In-game event dataset (all five leagues)
+
+Minute-level home/draw/away prices for 2,296 matches joined to every goal, card and VAR decision, plus a per-event table with prices from 2 minutes before to 15 minutes after. Read [the event dataset guide](reports/event_dataset_guide.md) before using it.
+
 ### Soccer first-goal price feasibility pilot
 
 Run the independently timed pilot on 15 reproducibly selected EPL fixtures:
