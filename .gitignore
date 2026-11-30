@@ -10,3 +10,5 @@ data/raw/
 .venv/
 
 data/epl_checkpoints/
+data/processed/*.gz
+logs_*.txt
